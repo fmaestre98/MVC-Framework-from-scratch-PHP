@@ -1,0 +1,109 @@
+:root {
+    --bg: #f6f4ef;
+    --ink: #1f2933;
+    --muted: #52606d;
+    --accent: #0f6c6c;
+    --card: #ffffff;
+    --line: #d9e2ec;
+    --danger: #9b2c2c;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Georgia, "Times New Roman", serif;
+    background: var(--bg);
+    color: var(--ink);
+}
+
+.site-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem 1.5rem;
+    background: var(--card);
+    border-bottom: 0.0625rem solid var(--line);
+}
+
+.brand {
+    font-weight: 700;
+    color: var(--ink);
+    text-decoration: none;
+}
+
+nav {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+}
+
+nav a,
+.container a {
+    color: var(--accent);
+}
+
+.container {
+    max-width: 48rem;
+    margin: 0 auto;
+    padding: 2rem 1.5rem;
+}
+
+.stack,
+.user-list {
+    display: grid;
+    gap: 0.75rem;
+}
+
+.user-list {
+    list-style: none;
+    padding: 0;
+}
+
+.user-list li {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.75rem 1rem;
+    background: var(--card);
+    border: 0.0625rem solid var(--line);
+}
+
+label {
+    display: grid;
+    gap: 0.35rem;
+}
+
+input,
+button {
+    font: inherit;
+    padding: 0.5rem 0.75rem;
+}
+
+button {
+    background: var(--accent);
+    color: #fff;
+    border: 0;
+    cursor: pointer;
+}
+
+.inline-form {
+    display: inline;
+}
+
+.flash {
+    padding: 0.75rem 1rem;
+    background: #e3f9f6;
+}
+
+.error {
+    color: var(--danger);
+    font-size: 0.9rem;
+}
+
+.muted {
+    color: var(--muted);
+}

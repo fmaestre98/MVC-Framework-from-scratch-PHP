@@ -1,1 +1,7 @@
+.env
+/vendor/
+.phpunit.result.cache
+.phpunit.cache/
 .vscode/launch.json
+/storage/logs/*
+!/storage/logs/.gitkeep

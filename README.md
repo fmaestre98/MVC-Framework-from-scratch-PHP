@@ -1,111 +1,149 @@
 # MVC Framework from Scratch (PHP)
 
-This project is a simple Model-View-Controller (MVC) framework built from scratch in PHP. It demonstrates the core concepts of MVC architecture, routing, controllers, models, and views, providing a foundation for building PHP web applications.
+A small, reusable MVC starter. It keeps the original shape of this project — front controller, routes, controllers, models, and PHP views — and adds the pieces a new application usually needs on day one.
+
+Ecommerce was used only as evidence of which generic capabilities matter in a real app. Product-specific UnDosTres code is not part of this framework.
 
 ## Features
 
-- Custom routing system ([lib/Route.php](lib/Route.php))
-- MVC structure with controllers, models, and views
-- Simple autoloader for class files ([autoloader.php](autoloader.php))
-- **Mini ORM:** Models define their table schema and name; tables are auto-created on startup
-- Basic database connection and querying ([app/Models/Model.php](app/Models/Model.php))
-- Example controllers and views
-- **Dockerized:** Easily run the app and database with Docker Compose
+- Routing for GET, POST, PUT, PATCH, and DELETE, including `:param` segments and query strings
+- Middleware (`csrf`, `auth`) and a `Request` / `Response` layer
+- Controllers with views, redirects, and JSON helpers
+- Layouts and HTML escaping
+- Session login demo, secure cookies, and CSRF protection
+- PDO mini-ORM with prepared statements
+- Versioned migrations
+- Environment config via `.env`
+- Validation helpers
+- Dockerized Apache + MySQL
+- PHPUnit tests
 
-## Project Structure
+## Project structure
 
 ```
 app/
   Controllers/
-    Controller.php
-    HomeController.php
-    UserController.php
+  Middleware/
   Models/
-    Model.php
-    User.php
+bootstrap/app.php
 config/
-  database.php
+database/
+  migrations/
+  migrate.php
 lib/
-  Route.php
 public/
-  .htaccess
-  index.php
-resources/
-  views/
-    home.php
-routes/
-  web.php
-autoloader.php
-migrate.php
-.gitignore
-README.md
+resources/views/
+routes/web.php
+tests/
 ```
 
-## Getting Started
+## Getting started
 
-### 1. **Clone the repository**  
-Clone this project to your local machine.
+### 1. Configure the environment
 
-### 2. **Configure the database**  
-No manual setup needed! The database and tables are created automatically using Docker and the mini ORM.
+```sh
+cp .env.example .env
+composer install
+```
 
-### 3. **Define your Models (Mini ORM)**  
-Each model that extends `Model` can define:
-- `public static $tableName` — the table name in the database
-- `public static $schema` — an array describing the columns and their types
+### 2. Run with Docker Compose
 
-Example:
+```sh
+docker compose up --build
+```
+
+The app waits for MySQL, runs migrations, and serves [http://localhost:8080](http://localhost:8080).
+
+Demo login:
+
+- Email: `demo@example.com`
+- Password: `password`
+
+### 3. Useful routes
+
+- `/` home
+- `/about`
+- `/users` user list
+- `/users/create` create user (login required)
+- `/login`
+- `/group/{groupName}` dynamic route
+
+## Routing
+
 ```php
-class User extends Model {
-    public static $tableName = "users";
-    public static $schema = [
+use App\Controllers\UserController;
+use Lib\Route;
+
+Route::get('/users', [UserController::class, 'index']);
+Route::post('/users', [UserController::class, 'store'])->middleware(['csrf', 'auth']);
+Route::get('/users/:id', [UserController::class, 'show']);
+```
+
+`routes/web.php` only registers routes. `public/index.php` loads the bootstrap and calls `Route::dispatch()`.
+
+If a controller method type-hints `Lib\Request` as its first argument, the router injects the current request. Remaining arguments are route parameters.
+
+Read input with `$request->input('email')`, which uses `$_REQUEST`.
+
+## Controllers and views
+
+```php
+return $this->view('users.index', [
+    'title' => 'Users',
+    'users' => $users,
+]);
+```
+
+Views live in `resources/views/`. Dots become directories: `users.index` → `resources/views/users/index.php`. Escape output with `e($value)`.
+
+## Models
+
+```php
+class User extends Model
+{
+    public static string $tableName = 'users';
+    public static array $schema = [
         'id' => 'INT AUTO_INCREMENT PRIMARY KEY',
         'name' => 'VARCHAR(255) NOT NULL',
-        'email' => 'VARCHAR(255) NOT NULL'
+        'email' => 'VARCHAR(255) NOT NULL UNIQUE',
+        'password' => 'VARCHAR(255) NOT NULL',
     ];
+    public static array $fillable = ['name', 'email', 'password'];
 }
 ```
-On startup, the `migrate.php` script will automatically create the `users` table with these columns if it does not exist.
 
-### 4. **Run with Docker Compose**  
-Make sure you have Docker and Docker Compose installed.
-
-Build and start the containers:
-```sh
-docker-compose up --build
+```php
+User::all();
+User::find($id);
+User::where('email', $email);
+User::create([...]);
+User::update($id, [...]);
+User::delete($id);
 ```
-- This will start both the PHP/Apache app and a MySQL database.
-- The app will wait for the database, run migrations (auto-create tables), and then start serving requests.
 
-### 5. **Access the application**  
-Open your browser and go to [http://localhost:8080](http://localhost:8080)
+Run migrations:
 
-- `/` - Home page  
-- `/about` - About page  
-- `/users` - List all users (JSON)  
-- `/users/first` - Show first user (JSON)  
-- `/group/{groupName}` - Dynamic group page
+```sh
+php database/migrate.php
+php database/migrate.php --from-models
+```
 
-### 6. **Connect to MySQL from your host**  
-You can connect with any MySQL client:
-- **Host:** `localhost`
-- **Port:** `3306`
-- **User:** `root`
-- **Password:** `secret`
-- **Database:** `mvc_db`
+## CSRF and sessions
 
-## How It Works
+POST, PUT, PATCH, and DELETE routes that change state should use the `csrf` middleware. Forms include `csrf_field()`. JSON clients can send `X-CSRF-Token`.
 
-- **Routing:**  
-  Routes are defined in [`routes/web.php`](routes/web.php) using the custom `Route` class.
+This starter stores the CSRF token in the PHP session. A multi-pod deployment can later replace that with a signed double-submit cookie.
 
-- **Controllers:**  
-  Controllers handle requests and return responses.  
-  Example: [`app/Controllers/HomeController.php`](app/Controllers/HomeController.php)
+## Tests
 
-- **Models (Mini ORM):**  
-  Models define their schema and table name.  
-  On startup, `migrate.php` scans all models and creates tables as needed.
+```sh
+composer test
+```
 
-- **Views:**  
-  Views are PHP files in [`resources/views/`](resources/views/) rendered by controllers.
+Tests use SQLite in memory and do not need MySQL.
+
+## Notes for new projects
+
+- Copy `.env.example` and change credentials before any shared environment.
+- Keep DocumentRoot on `public/`.
+- Add middleware in `app/Middleware` and register aliases in `bootstrap/app.php`.

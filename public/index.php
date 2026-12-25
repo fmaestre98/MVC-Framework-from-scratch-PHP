@@ -1,10 +1,8 @@
 <?php
 
-require_once "../config/database.php";
+declare(strict_types=1);
 
-require_once "../autoloader.php";
+require_once dirname(__DIR__) . '/bootstrap/app.php';
+require_once ROOT_DIR . 'routes/web.php';
 
-require_once "../routes/web.php";
-
-
- 
+Lib\Route::dispatch()->send();

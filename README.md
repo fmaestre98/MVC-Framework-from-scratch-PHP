@@ -1,8 +1,7 @@
 # MVC Framework from Scratch (PHP)
 
-A small, reusable MVC starter. It keeps the original shape of this project — front controller, routes, controllers, models, and PHP views — and adds the pieces a new application usually needs on day one.
+A small, reusable MVC starter. front controller, routes, controllers, models, and PHP views — and adds the pieces a new application usually needs on day one.
 
-Ecommerce was used only as evidence of which generic capabilities matter in a real app. Product-specific UnDosTres code is not part of this framework.
 
 ## Features
 
